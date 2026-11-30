@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>팀장님 생일 축하드립니다</title>
+<meta property="og:title" content="팀장님 생일 축하드립니다~~ 🎂">
+<meta property="og:description" content="똑똑, 문 열어주세요! 우리 팀이 준비한 생일 앨범이에요.">
+<meta property="og:image" content="assets/door.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: 팀원들이 몰래 준비한 장난스럽고 다정한 생일 서프라이즈
+IDEA: 케이크 들고 문 앞에서 기다리는 짤 → 그 "문"이 표지. 문을 열면 생일 앨범
+PICTURE: 현관문 표지(도어락, 문패, 테이프로 붙인 짤) → 폴라로이드가 붙은 앨범 페이지 → 촛불 끄는 케이크
+COLOUR & TYPE: 생크림 크림 + 딸기 레드 + 초콜릿 브라운 / Jua 제목, 나눔펜 손글씨 캡션
+LAYOUT: 한 화면에 앨범 한 권, 좌우로 넘김. 마지막 장에서 촛불 끄기
+*/
+:root{color-scheme:light;
+  --bg:#f6e3d6;--paper:#fffaf3;--ink:#4a2c2a;--berry:#e0445a;--berry2:#f58fa0;--cream:#fff3df;--gold:#f2b84b;
+  --door:#d9c3a5;--door2:#c9b08e;
+  --pw:min(92vw,440px);--ph:min(calc(var(--pw) * 1.52),calc(100dvh - 104px))}
+:root[data-theme=dark]{--bg:#2b1d1c}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html,body{height:100%}
+body{background:radial-gradient(circle at 20% 15%,#fbeee4 0,transparent 55%),radial-gradient(circle at 85% 90%,#f1d2c2 0,transparent 55%),var(--bg);
+  color:var(--ink);font-family:'Jua',sans-serif;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-direction:column;
+  -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button{font:inherit}
+.stage{position:relative;width:var(--pw);height:var(--ph);perspective:2200px}
+.album{position:absolute;inset:0;border-radius:8px 14px 14px 8px;box-shadow:0 30px 60px -20px rgba(74,44,42,.45),0 8px 18px rgba(74,44,42,.15)}
+
+/* 내지 */
+.inner{position:absolute;inset:0;border-radius:8px 14px 14px 8px;overflow:hidden;background:var(--paper)}
+.inner::before{content:"";position:absolute;left:0;top:0;bottom:0;width:20px;z-index:5;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.15),transparent)}
+.track{display:flex;height:100%;transition:transform .55s cubic-bezier(.22,.8,.25,1);touch-action:pan-y}
+.track.dragging{transition:none}
+.page{flex:0 0 100%;height:100%;position:relative;padding:24px 20px 20px 30px;display:flex;flex-direction:column;align-items:center;
+  background:radial-gradient(circle at 10px 10px,rgba(224,68,90,.08) 2px,transparent 2.6px) 0 0/22px 22px,var(--paper)}
+.page .no{position:absolute;bottom:10px;right:16px;font-family:'Nanum Pen Script';font-size:20px;color:#b39a8c}
+h2{font-size:clamp(23px,6.6vw,29px);color:var(--berry);text-align:center;line-height:1.2;font-weight:400;text-wrap:balance}
+.sub{font-family:'Nanum Pen Script';font-size:clamp(20px,5.6vw,24px);color:#7a5a52;text-align:center;line-height:1.1;margin-top:2px}
+.photos{flex:1;width:100%;position:relative;margin-top:10px;min-height:0}
+.photos>*{position:absolute}
+
+.pol{background:#fff;padding:7px 7px 32px;box-shadow:0 6px 14px rgba(74,44,42,.18);display:inline-flex;flex-direction:column}
+.pol img,.pol video{display:block;object-fit:cover;background:#eadbd0}
+.pol figcaption{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-family:'Nanum Pen Script';font-size:20px;color:#5a4440;line-height:1.1}
+.tape::after{content:"";position:absolute;top:-10px;left:50%;width:66px;height:21px;margin-left:-33px;background:rgba(245,143,160,.55);transform:rotate(-4deg)}
+.tape.r::after{transform:rotate(6deg);left:70%}.tape.l::after{transform:rotate(-8deg);left:28%}
+.stk{position:absolute;font-size:30px;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.15))}
+.snd{position:absolute;top:12px;right:12px;z-index:2;border:0;border-radius:99px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;padding:5px 9px;cursor:pointer;font-family:'Jua'}
+
+/* 페이지 배치 */
+.center{display:flex;align-items:center;justify-content:center}
+.center>*{position:relative}
+.p1 .pol{transform:rotate(-2deg)}.p1 img{height:calc(var(--ph) * .6);aspect-ratio:3/4}
+.p2 .pol{transform:rotate(2deg)}.p2 img{height:calc(var(--ph) * .6);aspect-ratio:3/4}
+.p3 .a{left:2%;top:0;transform:rotate(-3deg);z-index:1}.p3 .a img{width:calc(var(--pw) * .6);aspect-ratio:4/3}
+.p3 .b{right:0;bottom:2%;transform:rotate(3deg);z-index:2}.p3 .b video{width:calc(var(--pw) * .66);aspect-ratio:16/9}
+.p4 .pol{transform:rotate(-2.5deg)}.p4 img{width:calc(var(--pw) * .76);aspect-ratio:4/3}
+.p5 .a{left:0;top:2%;transform:rotate(-4deg);z-index:2}.p5 .a img{width:calc(var(--pw) * .44);aspect-ratio:3/4}
+.p5 .b{right:0;top:0;transform:rotate(4deg);z-index:1}.p5 .b img{width:calc(var(--pw) * .44);aspect-ratio:4/3}
+.p5 .c{right:2%;bottom:2%;transform:rotate(-2deg);z-index:3}.p5 .c img{width:calc(var(--pw) * .5);aspect-ratio:4/3}
+.p6 .a{left:0;top:0;transform:rotate(-3deg);z-index:1}.p6 .b{right:0;bottom:2%;transform:rotate(3deg);z-index:2}
+.p6 video{width:calc(var(--pw) * .68);aspect-ratio:16/9}
+.p7 .pol{transform:rotate(2deg)}.p7 video{height:calc(var(--ph) * .6);aspect-ratio:9/16}
+.p8 .a{left:0;top:2%;transform:rotate(3deg);z-index:1}.p8 .b{right:0;bottom:3%;transform:rotate(-3deg);z-index:2}
+.p8 img{width:calc(var(--pw) * .62);aspect-ratio:4/3}
+
+/* 마지막 장 */
+.end .photos{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"img side" "msg msg";gap:10px 14px;align-items:center;align-content:center}
+.end .photos>*{position:relative}
+.end .pol{transform:rotate(-2deg);padding-bottom:28px}
+.end .pol{grid-area:img}.end .pol img{height:calc(var(--ph) * .44);aspect-ratio:736/1308}
+.end .msg{grid-area:msg}
+.right{grid-area:side;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.msg{text-align:center}
+.cake{width:100%;max-width:150px}
+.flame{transform-origin:50% 100%;animation:fl .5s ease-in-out infinite alternate}
+.flame:nth-of-type(2){animation-delay:.15s}.flame:nth-of-type(3){animation-delay:.3s}
+@keyframes fl{to{transform:scale(.85,1.1) translateY(-.5px)}}
+.out .flame{opacity:0;transition:opacity .25s}
+.smoke{opacity:0}.out .smoke{animation:sm 1.4s ease-out forwards}
+@keyframes sm{0%{opacity:.7;transform:translateY(0)}100%{opacity:0;transform:translateY(-14px)}}
+.msg{font-family:'Nanum Pen Script';font-size:clamp(19px,5vw,23px);line-height:1.2;color:#5a3b36}
+.msg b{font-weight:400;background:linear-gradient(transparent 60%,rgba(245,143,160,.45) 0)}
+.btn{border:0;border-radius:99px;padding:10px 16px;background:var(--berry);color:#fff;font-size:15px;cursor:pointer;box-shadow:0 4px 10px rgba(224,68,90,.35);min-height:44px}
+.btn.ghost{background:transparent;color:var(--berry);box-shadow:inset 0 0 0 1.5px var(--berry);font-size:13px;min-height:36px;padding:6px 14px}
+
+/* 표지 = 현관문 */
+.door{position:absolute;inset:0;z-index:20;transform-origin:left center;transform-style:preserve-3d;transition:transform 1.4s cubic-bezier(.55,.05,.25,1);cursor:pointer}
+.door.open{transform:rotateY(-115deg)}
+.door.gone{visibility:hidden}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:8px 14px 14px 8px}
+.front{background:linear-gradient(90deg,rgba(0,0,0,.06),transparent 8%,transparent 92%,rgba(0,0,0,.08)),
+  repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 3px,transparent 3px 7px),linear-gradient(160deg,var(--door),var(--door2));
+  box-shadow:inset 0 0 0 10px #bfa684,inset 0 0 0 12px rgba(0,0,0,.08);display:flex;flex-direction:column;align-items:center;padding:30px 26px 26px}
+.plate{background:#3b2a26;color:#f6e6c8;padding:6px 16px;border-radius:4px;font-size:14px;letter-spacing:.06em;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.poster{position:relative;margin-top:16px;background:#fff;padding:8px 8px 10px;transform:rotate(-2deg);box-shadow:0 8px 16px rgba(0,0,0,.2)}
+.poster img{display:block;width:calc(var(--pw) * .66);aspect-ratio:736/552;object-fit:cover}
+.poster::before,.poster::after{content:"";position:absolute;top:-10px;width:56px;height:20px;background:rgba(255,255,255,.7);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.poster::before{left:-14px;transform:rotate(-30deg)}.poster::after{right:-14px;transform:rotate(30deg)}
+.title{margin-top:auto;text-align:center;color:#4a2c2a}
+.title .t1{font-size:clamp(30px,8.6vw,40px);line-height:1.1;color:var(--berry);text-shadow:0 2px 0 #fff}
+.title .t2{font-family:'Nanum Pen Script';font-size:clamp(22px,6vw,27px);margin-top:4px}
+.knock{margin-top:14px;font-family:'Nanum Pen Script';font-size:22px;color:#6a4a3c;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.lock{position:absolute;right:16px;top:44%;width:30px;height:96px;border-radius:8px;background:linear-gradient(180deg,#5a5c62,#3a3c41);box-shadow:0 3px 6px rgba(0,0,0,.3);
+  display:grid;grid-template-columns:repeat(2,1fr);gap:4px;padding:12px 6px}
+.lock i{background:#8bd3ff;border-radius:2px;opacity:.75;box-shadow:0 0 4px #8bd3ff}
+.lock::after{content:"";position:absolute;left:-12px;top:60px;width:20px;height:9px;border-radius:5px;background:#c9c9cd;box-shadow:0 2px 3px rgba(0,0,0,.3)}
+.back{transform:rotateY(180deg);background:linear-gradient(90deg,#c9b08e,#b89c78);display:grid;place-items:center}
+.back p{font-family:'Nanum Pen Script';font-size:22px;color:#6a4a3c}
+.door.hint{animation:knock 2.4s ease-in-out 1s 2}
+@keyframes knock{0%,100%{transform:rotateY(0)}20%{transform:rotateY(-6deg)}30%{transform:rotateY(0)}40%{transform:rotateY(-4deg)}50%{transform:rotateY(0)}}
+
+/* 내비 */
+.nav{display:flex;align-items:center;gap:14px;margin-top:16px;height:40px;opacity:0;transition:opacity .6s .9s}
+body.opened .nav{opacity:1}
+.arrow{width:40px;height:40px;border-radius:50%;border:0;background:#fff;color:var(--berry);font-size:18px;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.12)}
+.arrow:disabled{opacity:.3;cursor:default}
+.dots{display:flex;gap:6px}
+.dot{width:7px;height:7px;border-radius:99px;background:#dcc3b6;border:0;padding:0;cursor:pointer;transition:all .3s}
+.dot.on{width:20px;background:var(--berry)}
+#cf{position:fixed;inset:0;pointer-events:none;z-index:50}
+.page .pol{opacity:0;translate:0 14px;transition:opacity .5s,translate .6s cubic-bezier(.2,.8,.2,1)}
+.page.seen .pol{opacity:1;translate:0 0}
+.page.seen .pol:nth-child(2){transition-delay:.12s}.page.seen .pol:nth-child(3){transition-delay:.24s}
+@media (prefers-reduced-motion:reduce){.door,.track,.page .pol{transition:none}.flame,.knock{animation:none}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="album">
+    <div class="inner">
+      <div class="track" id="track">
+
+        <section class="page p1">
+          <h2>팀장님과 함께라서 NO.1</h2>
+          <div class="sub">이 팀을 이끄는 우리 팀장님</div>
+          <div class="photos center">
+            <figure class="pol tape"><img src="assets/team.jpg" alt="제로이드 팀 단체사진"><figcaption>우리 팀 단체샷 📸</figcaption></figure>
+            <span class="stk" style="right:2%;top:2%">🎉</span>
+          </div><span class="no">1</span>
+        </section>
+
+        <section class="page p2">
+          <h2>어디서든 엄지 척</h2>
+          <div class="sub">댄서들 사이에서도 존재감 1등</div>
+          <div class="photos center">
+            <figure class="pol tape r"><img src="assets/dancers.jpg" alt="퍼스트클래스 팝업 앞 단체사진"><figcaption>퍼스트 클래스 오픈 날</figcaption></figure>
+            <span class="stk" style="left:0;bottom:6%">👍</span>
+          </div><span class="no">2</span>
+        </section>
+
+        <section class="page p3">
+          <h2>퍼스트 클래스 VIP</h2>
+          <div class="sub">앉는 순간 화보 완성</div>
+          <div class="photos">
+            <figure class="pol tape l a"><img src="assets/seat.jpg" alt="비행기 좌석 포토존"><figcaption>탑승 대기 중 ✈️</figcaption></figure>
+            <figure class="pol tape b"><video src="assets/v_seat.mp4" poster="assets/v_seat.jpg" muted loop playsinline preload="metadata"></video><button class="snd" type="button">🔇 소리</button><figcaption>▶ 기내 영상</figcaption></figure>
+          </div><span class="no">3</span>
+        </section>
+
+        <section class="page p4">
+          <h2>200주년도 축하했는데</h2>
+          <div class="sub">오늘은 팀장님 차례예요!</div>
+          <div class="photos center">
+            <figure class="pol tape"><img src="assets/y200.jpg" alt="200주년 포토월 앞"><figcaption>선물 한가득 안고 찰칵</figcaption></figure>
+            <span class="stk" style="right:4%;top:6%">🎈</span><span class="stk" style="left:2%;bottom:12%">🎁</span>
+          </div><span class="no">4</span>
+        </section>
+
+        <section class="page p5">
+          <h2>현장에선 언제나 진심</h2>
+          <div class="sub">게임부터 줄 관리까지 척척</div>
+          <div class="photos">
+            <figure class="pol tape l a"><img src="assets/game2.jpg" alt="2.5배 맞추기 게임"><figcaption>2.5배 맞춰라!</figcaption></figure>
+            <figure class="pol tape r b"><img src="assets/crowd.jpg" alt="팝업 현장"><figcaption>북적북적 현장</figcaption></figure>
+            <figure class="pol tape c"><img src="assets/game1.jpg" alt="게임 도전"><figcaption>집중 모드 ON</figcaption></figure>
+          </div><span class="no">5</span>
+        </section>
+
+        <section class="page p6">
+          <h2>게임만 보면 못 참지</h2>
+          <div class="sub">럭키 드로우 도전기</div>
+          <div class="photos">
+            <figure class="pol tape l a"><video src="assets/v_score.mp4" poster="assets/v_score.jpg" muted loop playsinline preload="metadata"></video><button class="snd" type="button">🔇 소리</button><figcaption>점수판 앞 승부욕</figcaption></figure>
+            <figure class="pol tape r b"><video src="assets/v_draw.mp4" poster="assets/v_draw.jpg" muted loop playsinline preload="metadata"></video><button class="snd" type="button">🔇 소리</button><figcaption>두근두근 LUCKY DRAW</figcaption></figure>
+          </div><span class="no">6</span>
+        </section>
+
+        <section class="page p7">
+          <h2>행운은 팀장님 편</h2>
+          <div class="sub">뽑기 운도 1등이시죠?</div>
+          <div class="photos center">
+            <figure class="pol tape"><video src="assets/v_basket.mp4" poster="assets/v_basket.jpg" muted loop playsinline preload="metadata"></video><button class="snd" type="button">🔇 소리</button><figcaption>뭐가 나올까~ 🍀</figcaption></figure>
+            <span class="stk" style="right:2%;top:4%">🍀</span>
+          </div><span class="no">7</span>
+        </section>
+
+        <section class="page p8">
+          <h2>추억은 한 컷씩</h2>
+          <div class="sub">가는 곳마다 함께 남긴 사진들</div>
+          <div class="photos">
+            <figure class="pol tape a"><img src="assets/booth.jpg" alt="포토부스 사진"><figcaption>네컷 대신 한 컷 💕</figcaption></figure>
+            <figure class="pol tape l b"><img src="assets/mh.jpg" alt="지하상가 광고 앞"><figcaption>광고 앞 현장 체크</figcaption></figure>
+          </div><span class="no">8</span>
+        </section>
+
+        <section class="page end">
+          <h2>팀장님 생일 축하드립니다~~</h2>
+          <div class="sub">문 앞에서 기다린 보람이 있네요</div>
+          <div class="photos">
+            <figure class="pol tape"><img src="assets/wait.jpg" alt="케이크 들고 5분, 10분 기다리는 짤"><figcaption>…10분 경과…</figcaption></figure>
+            <div class="right">
+              <svg class="cake" id="cake" viewBox="0 0 120 120" aria-hidden="true">
+                <g class="smoke" fill="#bbb"><circle cx="40" cy="22" r="3"/><circle cx="60" cy="18" r="3"/><circle cx="80" cy="22" r="3"/></g>
+                <path class="flame" d="M40 20c-4 6-4 10 0 12 4-2 4-6 0-12z" fill="#f2b84b"/>
+                <path class="flame" d="M60 16c-4 6-4 10 0 12 4-2 4-6 0-12z" fill="#f2b84b"/>
+                <path class="flame" d="M80 20c-4 6-4 10 0 12 4-2 4-6 0-12z" fill="#f2b84b"/>
+                <g fill="#f58fa0"><rect x="38" y="32" width="4" height="18" rx="1"/><rect x="58" y="28" width="4" height="22" rx="1"/><rect x="78" y="32" width="4" height="18" rx="1"/></g>
+                <rect x="22" y="50" width="76" height="26" rx="6" fill="#fff3df"/>
+                <path d="M22 58c6 6 10 6 15 0s10-6 15 0 10 6 15 0 10-6 15 0 10 6 16 0v-2c0-3-3-6-6-6H28c-3 0-6 3-6 6z" fill="#e0445a"/>
+                <rect x="12" y="76" width="96" height="30" rx="7" fill="#fff3df"/>
+                <path d="M12 84c8 7 12 7 19 0s12-7 19 0 12 7 19 0 12-7 19 0 12 7 20 0v-1c0-4-3-7-7-7H19c-4 0-7 3-7 7z" fill="#f58fa0"/>
+                <g fill="#e0445a"><circle cx="30" cy="96" r="3"/><circle cx="50" cy="98" r="3"/><circle cx="70" cy="96" r="3"/><circle cx="90" cy="98" r="3"/></g>
+                <rect x="6" y="106" width="108" height="6" rx="3" fill="#d9c3a5"/>
+              </svg>
+              <button class="btn" id="blow" type="button">후~ 촛불 끄기</button>
+              <button class="btn ghost" id="restart" type="button">처음부터</button>
+            </div>
+            <p class="msg" id="msg">늘 앞에서 이끌어주셔서 <b>정말 감사합니다!</b><br>올해도 행복만 가득하세요 🎂</p>
+          </div><span class="no">9</span>
+        </section>
+
+      </div>
+    </div>
+
+    <div class="door hint" id="door" role="button" tabindex="0" aria-label="문 열기">
+      <div class="face front">
+        <div class="plate">팀장님 댁 🎂</div>
+        <figure class="poster"><img src="assets/door.jpg" alt="케이크 들고 문 앞에서 차분하게 기다리는 짤"></figure>
+        <div class="title"><div class="t1">팀장님<br>생일 축하드립니다~~</div><div class="t2">케이크 들고 기다리는 중…</div></div>
+        <div class="knock">똑똑, 문 열어주세요 ✦</div>
+        <div class="lock"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="face back"><p>Happy Birthday!</p></div>
+    </div>
+  </div>
+</div>
+
+<nav class="nav" aria-label="앨범 넘기기">
+  <button class="arrow" id="prev" type="button" aria-label="이전">‹</button>
+  <div class="dots" id="dots"></div>
+  <button class="arrow" id="next" type="button" aria-label="다음">›</button>
+</nav>
+<canvas id="cf"></canvas>
+
+<script>
+{
+const track = document.getElementById('track'), pages = [...track.children], door = document.getElementById('door');
+const dotsEl = document.getElementById('dots'), prev = document.getElementById('prev'), next = document.getElementById('next');
+const cake = document.getElementById('cake'), msg = document.getElementById('msg'), blow = document.getElementById('blow');
+let idx = 0, opened = false;
+
+pages.forEach((_, i) => { const d = document.createElement('button'); d.className = 'dot'; d.type = 'button'; d.setAttribute('aria-label', (i + 1) + '페이지'); d.onclick = () => go(i); dotsEl.appendChild(d); });
+
+function go(i) {
+  idx = Math.max(0, Math.min(pages.length - 1, i));
+  track.style.transform = `translateX(${-idx * 100}%)`;
+  [...dotsEl.children].forEach((d, k) => d.classList.toggle('on', k === idx));
+  prev.disabled = idx === 0; next.disabled = idx === pages.length - 1;
+  pages[idx].classList.add('seen');
+  pages.forEach((p, k) => p.querySelectorAll('video').forEach(v => { if (k === idx && opened) v.play().catch(() => {}); else v.pause(); }));
+}
+
+function openDoor() {
+  if (opened) return; opened = true;
+  door.classList.remove('hint'); door.classList.add('open'); document.body.classList.add('opened');
+  go(0); setTimeout(() => burst(160), 800); setTimeout(() => door.classList.add('gone'), 1400);
+}
+function closeDoor() {
+  opened = false; go(0); door.classList.remove('gone');
+  requestAnimationFrame(() => { door.classList.remove('open'); document.body.classList.remove('opened'); });
+  cake.classList.remove('out'); blow.textContent = '후~ 촛불 끄기';
+}
+door.addEventListener('click', openDoor);
+door.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDoor(); } });
+prev.onclick = () => go(idx - 1); next.onclick = () => go(idx + 1);
+document.addEventListener('keydown', e => {
+  if (!opened) { if (e.key === 'ArrowRight') openDoor(); return; }
+  if (e.key === 'ArrowRight') go(idx + 1); if (e.key === 'ArrowLeft') go(idx - 1);
+});
+
+// 영상 소리
+track.querySelectorAll('.snd').forEach(b => b.onclick = () => {
+  const v = b.parentNode.querySelector('video'); v.muted = !v.muted;
+  b.textContent = v.muted ? '🔇 소리' : '🔊 소리'; v.play().catch(() => {});
+});
+
+// 촛불
+blow.onclick = () => {
+  if (cake.classList.contains('out')) { cake.classList.remove('out'); blow.textContent = '후~ 촛불 끄기'; return; }
+  cake.classList.add('out'); blow.textContent = '🕯️ 다시 켜기'; burst(240);
+};
+document.getElementById('restart').onclick = closeDoor;
+
+// 스와이프
+let sx = 0, sy = 0, dx = 0, drag = false, lock = null;
+track.addEventListener('pointerdown', e => { if (!opened || e.target.closest('button')) return; drag = true; lock = null; sx = e.clientX; sy = e.clientY; dx = 0; });
+addEventListener('pointermove', e => {
+  if (!drag) return; dx = e.clientX - sx; const dy = e.clientY - sy;
+  if (lock === null && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) lock = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+  if (lock !== 'x') return; track.classList.add('dragging');
+  const off = (idx === 0 && dx > 0) || (idx === pages.length - 1 && dx < 0) ? dx * .3 : dx;
+  track.style.transform = `translateX(calc(${-idx * 100}% + ${off}px))`;
+});
+const end = () => { if (!drag) return; drag = false; track.classList.remove('dragging');
+  if (lock === 'x' && Math.abs(dx) > Math.min(60, track.clientWidth * .15)) go(idx + (dx < 0 ? 1 : -1)); else go(idx); };
+addEventListener('pointerup', end); addEventListener('pointercancel', end);
+track.addEventListener('dragstart', e => e.preventDefault());
+
+// 컨페티
+const cv = document.getElementById('cf'), ctx = cv.getContext('2d');
+let parts = [], raf = null;
+const COLS = ['#e0445a', '#f58fa0', '#f2b84b', '#ffffff', '#8bd3ff', '#fff3df'];
+function size() { const r = devicePixelRatio || 1; cv.width = innerWidth * r; cv.height = innerHeight * r; }
+addEventListener('resize', size); size();
+function burst(n) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; const r = devicePixelRatio || 1;
+  for (let k = 0; k < n; k++) parts.push({ x: cv.width * (.5 + (Math.random() - .5) * .3), y: cv.height * .45, vx: (Math.random() - .5) * 16 * r, vy: (-Math.random() * 15 - 4) * r,
+    w: (5 + Math.random() * 6) * r, h: (8 + Math.random() * 8) * r, a: Math.random() * 6.28, va: (Math.random() - .5) * .3, c: COLS[k % COLS.length], t: 0 });
+  if (!raf) loop();
+}
+function loop() {
+  const r = devicePixelRatio || 1; ctx.clearRect(0, 0, cv.width, cv.height);
+  parts = parts.filter(p => p.y < cv.height + 40 && p.t < 400);
+  for (const p of parts) { p.t++; p.vy += .35 * r; p.vx *= .985; p.vy *= .985; p.x += p.vx; p.y += p.vy; p.a += p.va;
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.a * 1.7))); ctx.restore(); }
+  raf = parts.length ? requestAnimationFrame(loop) : (ctx.clearRect(0, 0, cv.width, cv.height), null);
+}
+}
+</script>
+</body>
+</html>
