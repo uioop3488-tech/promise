@@ -42,7 +42,8 @@ button{font:inherit}
   background:var(--grain),radial-gradient(ellipse at 30% 20%,#f3eee4,transparent 70%),var(--paper);padding-top:46px;overflow:hidden}
 .bunt{position:absolute;left:0;right:0;top:0;height:40px;pointer-events:none;z-index:0}
 .star{position:absolute;pointer-events:none;z-index:0}
-.page>*:not(.bunt):not(.star){position:relative;z-index:1}
+.page>*:not(.bunt):not(.star):not(.party){position:relative;z-index:1}
+.party{position:relative}
 .page .no{position:absolute}
 .page .no{position:absolute;bottom:10px;right:16px;font-family:'Nanum Pen Script';font-size:20px;color:#b39a8c}
 h2{font-size:clamp(19px,5.4vw,24px);text-align:center;line-height:1.5;font-weight:400;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 1px}
@@ -79,20 +80,22 @@ h2{font-size:clamp(19px,5.4vw,24px);text-align:center;line-height:1.5;font-weigh
 .p8 .a{left:0;top:2%;transform:rotate(3deg);z-index:1}.p8 .b{right:0;bottom:3%;transform:rotate(-3deg);z-index:2}
 .p8 img{width:calc(var(--pw) * .62);aspect-ratio:4/3}
 
-/* 마지막 장 */
-.end .photos{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"img ham" "img side" "msg msg";gap:4px 10px;align-items:center;align-content:center;margin-top:4px}
-.end .photos>*{position:relative}
-.page.end>.photos{z-index:auto}
-.end .pol{transform:rotate(-2deg);padding-bottom:28px}
- .end .pol{grid-area:img}.end .pol img{height:calc(var(--ph) * .4);aspect-ratio:736/1308}
-.end .msg{grid-area:msg}
-.right{grid-area:side;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
-.hamwrap{grid-area:ham;position:relative;display:grid;place-items:center;cursor:pointer;border:0;background:none;padding:0}
-.msg{text-align:center}
-.cake{width:100%;max-width:78px}
-.ham{width:100%;max-width:min(170px,calc(var(--pw) * .44));mix-blend-mode:multiply;transform-origin:50% 90%;animation:dance 1s ease-in-out infinite}
+/* 8페이지 */
+.wait8 .pol{transform:rotate(-2deg)}.wait8 img{height:calc(var(--ph) * .62);aspect-ratio:736/1308}
+/* 마지막 장: 햄스터 + 케이크 */
+.party{flex:1;width:100%;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.hamwrap{position:relative;display:grid;place-items:center;cursor:pointer;border:0;background:none;padding:0}
+.cakebox{position:relative;margin-top:calc(var(--ph) * -.05);z-index:2}
+.cake{display:block;width:calc(var(--pw) * .3);max-width:130px}
+.puff{position:absolute;left:-34px;top:8px;font-size:30px;opacity:0}
+.end.blowing .puff{animation:puff .9s ease-out}
+@keyframes puff{0%{opacity:0;translate:0 0;scale:.5}30%{opacity:1}100%{opacity:0;translate:34px -6px;scale:1.4}}
+.end.blowing .ham{animation:lean .9s ease-in-out!important}
+@keyframes lean{0%{transform:none}40%{transform:translateY(14px) scale(.96,1.06) rotate(-3deg)}60%{transform:translateY(16px) scale(1.06,.94)}100%{transform:none}}
+.btns{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
+.ham{width:calc(var(--pw) * .52);max-width:230px;max-height:calc(var(--ph) * .36);object-fit:contain;mix-blend-mode:multiply;transform-origin:50% 90%;animation:dance 1s ease-in-out infinite}
 @keyframes dance{0%,100%{transform:rotate(-7deg) translateY(0)}25%{transform:rotate(0) translateY(-8px) scale(1.04)}50%{transform:rotate(7deg) translateY(0)}75%{transform:rotate(0) translateY(-8px) scale(1.04)}}
-.bubble{position:absolute;top:2%;left:-6%;background:#fff;border:2px solid #3b2f2a;border-radius:14px;padding:2px 9px;font-size:15px;color:#8e2433;transform-origin:80% 100%;animation:pop 2s ease-in-out infinite;box-shadow:2px 2px 0 #3b2f2a}
+.bubble{position:absolute;top:4%;left:-4%;background:#fff;border:2px solid #3b2f2a;border-radius:14px;padding:2px 9px;font-size:15px;color:#8e2433;transform-origin:80% 100%;animation:pop 2s ease-in-out infinite;box-shadow:2px 2px 0 #3b2f2a}
 .bubble::after{content:"";position:absolute;right:10px;bottom:-8px;border:6px solid transparent;border-top-color:#3b2f2a}
 @keyframes pop{0%,20%{transform:scale(0) rotate(-20deg)}30%{transform:scale(1.25) rotate(6deg)}38%,80%{transform:scale(1) rotate(-4deg)}90%,100%{transform:scale(0)}}
 .flame{transform-origin:50% 100%;animation:fl .5s ease-in-out infinite alternate}
@@ -144,6 +147,26 @@ body.opened .nav{opacity:1}
 .page.seen .pol{opacity:1;translate:0 0}
 .page.seen .pol:nth-child(2){transition-delay:.12s}.page.seen .pol:nth-child(3){transition-delay:.24s}
 
+
+/* ===== 인트로 질문 ===== */
+.intro{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:var(--grain),radial-gradient(circle at 50% 40%,#f3eee4,transparent 70%),var(--bg);transition:opacity .5s,visibility .5s}
+.intro.off{opacity:0;visibility:hidden}
+.ibox{text-align:center;display:flex;flex-direction:column;align-items:center;gap:22px;padding:24px}
+.q{font-size:clamp(22px,6.6vw,32px);display:flex;flex-wrap:wrap;justify-content:center;gap:4px 2px;max-width:min(92vw,520px)}
+.ibtns{display:flex;gap:18px;align-items:center;min-height:56px}
+.yes,.no-btn{border:0;border-radius:99px;font-family:'Jua';font-size:20px;padding:12px 30px;min-height:52px;cursor:pointer}
+.yes{background:var(--berry);color:#fff;box-shadow:0 4px 0 #5e1420;animation:pulse 1.2s ease-in-out infinite}
+.no-btn{background:#f7f2e9;color:#5e4d44;box-shadow:0 4px 0 #b8ab99;transition:left .25s cubic-bezier(.2,1.4,.4,1),top .25s cubic-bezier(.2,1.4,.4,1);touch-action:none}
+.no-btn.run{position:fixed;z-index:81}
+.ihint{font-family:'Nanum Pen Script';font-size:24px;color:#5e4d44;min-height:30px}
+/* ===== 포스터 팝업 ===== */
+.poster-pop{position:fixed;inset:0;z-index:75;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;
+  background:radial-gradient(circle,rgba(130,200,240,.55),rgba(30,40,60,.85));opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}
+.poster-pop.on{opacity:1;visibility:visible}
+.pimg{max-width:min(90vw,520px);max-height:calc(100dvh - 110px);border-radius:14px;box-shadow:0 24px 50px rgba(0,0,0,.45);border:6px solid #fff}
+.poster-pop.on .pimg{animation:pzoom .9s cubic-bezier(.2,1.5,.35,1) both,float 3.4s ease-in-out 1s infinite}
+@keyframes pzoom{0%{transform:scale(.2) rotate(-18deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+.poster-pop.on .pgo{animation:land .6s .7s both,pulse 1.4s ease-in-out 1.4s infinite}
 /* ===== 애니메이션 ===== */
 .stage{z-index:2}
 .nav{position:relative;z-index:2}
@@ -188,6 +211,17 @@ body.opened .nav{opacity:1}
 </style>
 </head>
 <body>
+<div class="intro" id="intro">
+  <div class="ibox">
+    <div class="q" id="q">생일 축하를 받으시겠습니까?</div>
+    <div class="ibtns"><button class="yes" id="yes" type="button">예</button><button class="no-btn" id="noBtn" type="button">아니오</button></div>
+    <p class="ihint" id="ihint">신중하게 골라주세요 🤔</p>
+  </div>
+</div>
+<div class="poster-pop" id="ppop" role="dialog" aria-modal="true" aria-label="생일 포스터">
+  <img class="pimg" src="assets/poster.jpg" alt="Happy Birthday 생일 포스터">
+  <button class="btn pgo" id="pgo" type="button">생일 앨범 열기 🎁</button>
+</div>
 <div class="stage">
   <div class="album">
     <div class="inner">
@@ -258,14 +292,20 @@ body.opened .nav{opacity:1}
           </div><span class="no">7</span>
         </section>
 
-        <section class="page end">
+        <section class="page wait8">
+          <h2>문 앞 10분째 대기 중</h2>
+          <div class="sub">팀장님 오실 때까지 기다릴게요…</div>
+          <div class="photos center">
+            <figure class="pol tape"><img src="assets/wait.jpg" alt="케이크 들고 5분, 10분 기다리는 짤"><figcaption>…5분 경과… 10분 경과…</figcaption></figure>
+          </div><span class="no">8</span>
+        </section>
+
+        <section class="page end" id="endPage">
           <h2>팀장님 생일 축하드립니다~~</h2>
-          <div class="sub">문 앞에서 기다린 보람이 있네요</div>
-          <div class="photos">
-            <figure class="pol tape"><img src="assets/wait.jpg" alt="케이크 들고 5분, 10분 기다리는 짤"><figcaption>…10분 경과…</figcaption></figure>
-            <button class="hamwrap" id="hamBtn" type="button" aria-label="햄스터 크게 보기"><img class="ham" src="assets/hamster.jpg" alt="파티모자 쓰고 맥주병 든 햄스터"><span class="bubble">짠! 🍻</span></button>
-            <div class="right">
-              <svg class="cake" id="cake" viewBox="0 0 120 120" aria-hidden="true">
+          <div class="sub">햄스터랑 같이 촛불 불어요!</div>
+          <div class="party">
+            <button class="hamwrap" id="hamBtn" type="button" aria-label="햄스터 크게 보기"><img class="ham" src="assets/hamster.jpg" alt="파티모자 쓰고 맥주병 든 햄스터"><span class="bubble" id="bubble">짠! 🍻</span></button>
+            <div class="cakebox"><svg class="cake" id="cake" viewBox="0 0 120 120" aria-hidden="true">
                 <g class="smoke" fill="#bbb"><circle cx="40" cy="22" r="3"/><circle cx="60" cy="18" r="3"/><circle cx="80" cy="22" r="3"/></g>
                 <path class="flame" d="M40 20c-4 6-4 10 0 12 4-2 4-6 0-12z" fill="#f2b84b"/>
                 <path class="flame" d="M60 16c-4 6-4 10 0 12 4-2 4-6 0-12z" fill="#f2b84b"/>
@@ -277,12 +317,10 @@ body.opened .nav{opacity:1}
                 <path d="M12 84c8 7 12 7 19 0s12-7 19 0 12 7 19 0 12-7 19 0 12 7 20 0v-1c0-4-3-7-7-7H19c-4 0-7 3-7 7z" fill="#f58fa0"/>
                 <g fill="#8e2433"><circle cx="30" cy="96" r="3"/><circle cx="50" cy="98" r="3"/><circle cx="70" cy="96" r="3"/><circle cx="90" cy="98" r="3"/></g>
                 <rect x="6" y="106" width="108" height="6" rx="3" fill="#d9c3a5"/>
-              </svg>
-              <button class="btn" id="blow" type="button">후~ 촛불 끄기</button>
-              <button class="btn ghost" id="restart" type="button">처음부터</button>
-            </div>
-            <p class="msg" id="msg">늘 앞에서 이끌어주셔서 <b>정말 감사합니다!</b><br>올해도 행복만 가득하세요 🎂</p>
-          </div><span class="no">8</span>
+              </svg><span class="puff" aria-hidden="true">💨</span></div>
+            <p class="msg">늘 앞에서 이끌어주셔서 <b>정말 감사합니다!</b><br>올해도 행복만 가득하세요 🎂</p>
+            <div class="btns"><button class="btn" id="blow" type="button">하나 둘 셋, 후~</button><button class="btn ghost" id="restart" type="button">처음부터</button></div>
+          </div><span class="no">9</span>
         </section>
 
       </div>
@@ -328,7 +366,7 @@ let idx = 0, opened = false;
 // 랜섬 글자 제목
 const RN = [['#f4efe6','#2b2b2b',"'Abril Fatface','Nanum Myeongjo',serif"],['#2f2f2f','#f4efe6',"'Black Han Sans',sans-serif"],['#c94f4f','#fff',"'Do Hyeon',sans-serif"],
   ['#e9d9b5','#3b2f2a',"'Nanum Myeongjo',serif"],['#7cc8cf','#1e3b3e',"'Jua',sans-serif"],['#f6c85f','#3b2f2a',"'Black Han Sans',sans-serif"],['#ffffff','#8e2433',"'Special Elite','Nanum Myeongjo',serif"],['#8e2433','#f4efe6',"'Do Hyeon',sans-serif"]];
-document.querySelectorAll('h2, .t1, .ht').forEach((el, n) => {
+document.querySelectorAll('h2, .t1, .ht, .q').forEach((el, n) => {
   const t = el.textContent.trim(); el.setAttribute('aria-label', t);
   let i = 0;
   el.innerHTML = t.split(' ').map(w => '<span class="w">' + [...w].map(ch => { i++;
@@ -366,12 +404,13 @@ function openDoor() {
 function closeDoor() {
   opened = false; go(0); door.classList.remove('gone');
   requestAnimationFrame(() => { door.classList.remove('open'); document.body.classList.remove('opened'); });
-  cake.classList.remove('out'); blow.textContent = '후~ 촛불 끄기';
+  cake.classList.remove('out'); blow.textContent = '하나 둘 셋, 후~';
 }
 door.addEventListener('click', openDoor);
 door.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDoor(); } });
 prev.onclick = () => go(idx - 1); next.onclick = () => go(idx + 1);
 document.addEventListener('keydown', e => {
+  if (!intro.classList.contains('off') || ppop.classList.contains('on')) return;
   if (!opened) { if (e.key === 'ArrowRight') openDoor(); return; }
   if (e.key === 'ArrowRight') go(idx + 1); if (e.key === 'ArrowLeft') go(idx - 1);
 });
@@ -395,12 +434,40 @@ document.getElementById('hamBtn').onclick = showHam;
 document.getElementById('hclose').onclick = hideHam;
 hpop.addEventListener('click', e => { if (e.target === hpop) hideHam(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') hideHam(); });
-// 촛불
-blow.onclick = () => {
-  if (cake.classList.contains('out')) { cake.classList.remove('out'); blow.textContent = '후~ 촛불 끄기'; return; }
-  cake.classList.add('out'); blow.textContent = '🕯️ 다시 켜기'; burst(240); setTimeout(showHam, 900);
+
+// 인트로: 예 / 도망가는 아니오
+const intro = document.getElementById('intro'), noBtn = document.getElementById('noBtn'), ihint = document.getElementById('ihint'), ppop = document.getElementById('ppop');
+const NO_TXT = ['아니오', '진짜요?', '안 돼요~', '놓쳤죠?', '어림없죠', '포기하세요', '예 누르세요 😆'];
+let dodges = 0;
+function dodge(e) {
+  if (e) e.preventDefault();
+  const w = noBtn.offsetWidth, h = noBtn.offsetHeight, pad = 16;
+  let x, y, tries = 0; const yb = document.getElementById('yes').getBoundingClientRect();
+  do { x = pad + Math.random() * (innerWidth - w - pad * 2); y = pad + Math.random() * (innerHeight - h - pad * 2); tries++; }
+  while (tries < 20 && x < yb.right + 20 && x + w > yb.left - 20 && y < yb.bottom + 20 && y + h > yb.top - 20);
+  noBtn.classList.add('run'); noBtn.style.left = x + 'px'; noBtn.style.top = y + 'px';
+  dodges++; noBtn.textContent = NO_TXT[Math.min(dodges, NO_TXT.length - 1)];
+  ihint.textContent = dodges > 3 ? '아니오는 선택지가 아닙니다 🙅' : '어? 어디 가요~';
+}
+['pointerenter', 'pointerdown', 'touchstart', 'click'].forEach(ev => noBtn.addEventListener(ev, dodge, { passive: false }));
+noBtn.addEventListener('focus', () => dodge());
+document.getElementById('yes').onclick = () => {
+  intro.classList.add('off'); burst(260);
+  setTimeout(() => { ppop.classList.add('on'); document.getElementById('pgo').focus({ preventScroll: true }); }, 350);
 };
-document.getElementById('restart').onclick = closeDoor;
+const closePoster = () => { if (!ppop.classList.contains('on')) return; ppop.classList.remove('on'); burst(120); door.focus({ preventScroll: true }); };
+document.getElementById('pgo').onclick = closePoster;
+ppop.addEventListener('click', e => { if (e.target === ppop) closePoster(); });
+function resetIntro() { intro.classList.remove('off'); noBtn.classList.remove('run'); noBtn.style.left = noBtn.style.top = ''; noBtn.textContent = '아니오'; dodges = 0; ihint.textContent = '신중하게 골라주세요 🤔'; }
+// 촛불
+const endPage = document.getElementById('endPage'), bubble = document.getElementById('bubble');
+blow.onclick = () => {
+  if (cake.classList.contains('out')) { cake.classList.remove('out'); blow.textContent = '하나 둘 셋, 후~'; bubble.textContent = '짠! 🍻'; return; }
+  bubble.textContent = '후~~!'; endPage.classList.remove('blowing'); void endPage.offsetWidth; endPage.classList.add('blowing');
+  setTimeout(() => { cake.classList.add('out'); burst(240); bubble.textContent = '축하해요! 🎉'; blow.textContent = '🕯️ 다시 켜기'; }, 550);
+  setTimeout(() => { endPage.classList.remove('blowing'); showHam(); }, 1500);
+};
+document.getElementById('restart').onclick = () => { closeDoor(); resetIntro(); };
 
 // 스와이프
 let sx = 0, sy = 0, dx = 0, drag = false, lock = null;
