@@ -762,6 +762,7 @@ const RENDER = {
 
   ai(R) {
     const A = R.ai;
+    if (!A && STATIC_HOST) return freeIntro();
     if (!A) {
       const tr = buildTranscript();
       const ok = aiPick.me && R.list.some(p => p.name === aiPick.me) && aiPick.ok;
@@ -1088,6 +1089,33 @@ function buildStats() {
   return out.join('\n').slice(0, 19000);
 }
 
+
+
+// 서버 함수가 없는 곳(GitHub Pages, 내 컴퓨터에서 연 파일)에서는 무료 방식(내 Claude에 붙여넣기)을 기본으로 보여 줘요.
+const STATIC_HOST = /\.github\.io$/i.test(location.hostname) || location.protocol === 'file:';
+function freeIntro() {
+  const tr = buildTranscript(COPY_BUDGET);
+  const picked = aiPick.me && R.list.some(p => p.name === aiPick.me);
+  const ok = picked && aiPick.ok;
+  return `<div class="card ai-intro">
+    <h2>✨ AI 심층 리포트</h2>
+    <p>리포트를 쓰는 지시문과 최근 대화를 한 번에 복사해 드려요. <b>내 Claude(claude.ai) 대화창에 붙여넣으면</b> 두 사람만의 언어, 말 아래 숨은 서브텍스트, 그리고 당신에게 보내는 편지까지 담긴 리포트를 써 줘요. 무료 플랜으로도 쓸 수 있어요.</p>
+    <div class="sub" style="margin:0">누구의 시점으로 읽을까요? <b style="color:var(--ink)">나는…</b></div>
+    <div class="pick">${R.list.slice(0, 20).map(p => `<button data-ai-me="${esc(p.name)}" class="${aiPick.me === p.name ? 'on' : ''}">${nameTag(p)}</button>`).join('')}</div>
+    <label class="consent"><input type="checkbox" id="aiConsent" ${aiPick.ok ? 'checked' : ''}>
+      <span><b>최근 메시지 ${fmt(tr.count)}개</b>${tr.all ? '(전체)' : ` (${fmtD(tr.from)} 이후)`}를 복사해요. 붙여넣어 보내면 이 내용이 내 Claude 계정으로 Anthropic에 전송된다는 걸 확인했어요. 대화에 함께한 사람들의 메시지도 포함되니, 보내도 괜찮은 대화인지 확인해 주세요.</span></label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px">
+      <button class="btn primary" data-ai-copy ${ok ? '' : 'disabled'}>📋 리포트 요청 내용 복사</button>
+      <a class="btn ghost" href="https://claude.ai/new" target="_blank" rel="noopener" style="text-decoration:none;color:var(--ink)">claude.ai 열기 ↗</a>
+    </div>
+    <div id="copyMsg" class="note">${!picked ? '<b style="color:var(--ink)">👆 먼저 위에서 내 이름을 눌러 주세요</b>' : !aiPick.ok ? '<b style="color:var(--ink)">☑️ 확인란에 체크해 주세요</b>' : ''}</div>
+    <ol class="note" style="margin:14px 0 0;padding-left:18px;line-height:1.8">
+      <li>내 이름을 고르고 확인란에 체크해요.</li>
+      <li><b>📋 리포트 요청 내용 복사</b>를 눌러요.</li>
+      <li><b>claude.ai 열기</b>로 새 대화를 열고 붙여넣어(휴대폰은 길게 눌러 붙여넣기) 보내요.</li>
+    </ol>
+  </div>`;
+}
 
 /* 무료 방법: 지시문 + 대화를 복사해 사용자가 직접 Claude(claude.ai)에 붙여넣기 */
 const COPY_BUDGET = 40000; // 붙여넣기용은 무료 플랜 한도를 생각해 더 짧게
