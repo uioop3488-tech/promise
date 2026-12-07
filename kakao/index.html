@@ -206,6 +206,41 @@ details.tbl td:first-child,details.tbl th:first-child{text-align:left}
 .note{color:var(--ink3);font-size:12px;margin-top:10px}
 .foot-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:24px}
 
+
+/* ── AI report ── */
+.tabs button.ai-tab{background:var(--accent);color:var(--accent-ink)}
+.tabs button.ai-tab.on{background:var(--ink);color:var(--card)}
+.ai-intro h2{font-size:22px;letter-spacing:-.02em;margin:0 0 6px}
+.ai-intro p{color:var(--ink2);margin:0 0 14px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
+.pick button{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center}
+.pick button.on{border-color:var(--ink);background:var(--card2)}
+.consent{display:flex;gap:10px;align-items:flex-start;background:var(--card2);border-radius:14px;padding:12px 14px;font-size:14px;color:var(--ink2);cursor:pointer}
+.consent input{margin-top:3px;width:18px;height:18px;flex:none}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.ai-hero{background:linear-gradient(135deg,var(--card) 0%,var(--card) 55%,color-mix(in srgb,var(--accent) 22%,var(--card)) 100%)}
+.ai-hero .kicker{color:var(--ink3);font-size:13px;font-weight:700}
+.ai-hero h1{font-size:clamp(22px,4.6vw,30px);line-height:1.35;letter-spacing:-.03em;margin:8px 0 10px}
+.ai-hero p{color:var(--ink2);margin:0;font-size:16px;line-height:1.75}
+.ai-sec .head{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px}
+.ai-sec .no{flex:none;width:28px;height:28px;border-radius:9px;background:var(--ink);color:var(--card);display:grid;place-items:center;font-weight:800;font-size:14px;margin-top:2px}
+.ai-sec h3{margin:0;font-size:19px;line-height:1.4;letter-spacing:-.02em}
+.ai-body p{margin:0 0 14px;font-size:16px;line-height:1.85;color:var(--ink)}
+.ai-body p:last-child{margin-bottom:0}
+.ai-body blockquote{margin:0 0 14px;padding:4px 14px;border-left:3px solid var(--line);color:var(--ink2)}
+.ai-letter{background:var(--card2);border:1px solid var(--line)}
+.ai-letter .no{background:var(--accent);color:var(--accent-ink)}
+.cursor::after{content:"";display:inline-block;width:8px;height:1.05em;margin-left:2px;vertical-align:-2px;background:var(--ink3);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.skel{display:grid;gap:10px}
+.skel i{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,var(--card2),var(--line),var(--card2));background-size:200% 100%;animation:shimmer 1.4s infinite}
+.skel i:nth-child(3n){width:70%}
+@keyframes shimmer{to{background-position:-200% 0}}
+.ai-status{display:flex;align-items:center;gap:12px;color:var(--ink2)}
+.ai-status .spin{width:22px;height:22px;border-width:3px;margin:0}
+.ai-err{color:#c0262d;font-size:14px;margin-top:8px}
+@media (prefers-color-scheme: dark){.ai-err{color:#ff9a9a}}
+
 #tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:var(--card);font-size:13px;line-height:1.45;padding:7px 10px;border-radius:10px;max-width:240px;opacity:0;transition:opacity .08s;white-space:pre-line}
 #tip.on{opacity:1}
 
@@ -250,10 +285,11 @@ details.tbl td:first-child,details.tbl th:first-child{text-align:left}
       </div>
       <input type="file" id="file" accept=".txt,.csv,.zip,text/plain,text/csv,application/zip" hidden>
     </div>
-    <div class="privacy">🔒 <span>파일은 <b>서버로 전송되지 않아요.</b> 모든 분석은 지금 이 브라우저 안에서만 이뤄지고, 창을 닫으면 사라져요.</span></div>
+    <div class="privacy">🔒 <span>파일은 <b>서버에 올라가지 않아요.</b> 통계 분석은 이 브라우저 안에서만 이뤄져요. AI 리포트는 직접 요청할 때만, 동의를 받은 뒤 대화 내용을 AI로 보내요.</span></div>
     <div id="err" class="err hidden"></div>
 
     <div class="features">
+      <div class="feat"><div class="e">✨</div><b>AI 심층 리포트</b><span>대화를 처음부터 끝까지 읽고, 두 사람 사이의 서브텍스트와 진심을 글로 풀어 드려요.</span></div>
       <div class="feat"><div class="e">🗣️</div><b>말투 분석</b><span>ㅋㅋ 비율, 존댓말, 단답, 이모지까지. 각자의 말투 캐릭터를 찾아드려요.</span></div>
       <div class="feat"><div class="e">⏱️</div><b>답장 속도</b><span>누가 더 빨리 답하는지, 누가 먼저 말을 거는지 확인해 보세요.</span></div>
       <div class="feat"><div class="e">🔥</div><b>활동 패턴</b><span>요일·시간대 히트맵, 가장 뜨거웠던 날, 최장 연속 대화일.</span></div>
@@ -282,6 +318,7 @@ details.tbl td:first-child,details.tbl th:first-child{text-align:left}
   <section id="report" class="hidden">
     <div class="rhead" id="rhead"></div>
     <nav class="tabs" id="tabs" role="tablist">
+      <button data-t="ai" class="ai-tab">✨ AI 리포트</button>
       <button data-t="summary">요약</button>
       <button data-t="activity">활동 패턴</button>
       <button data-t="writing">말투</button>
@@ -669,7 +706,7 @@ function personas(R) {
    렌더링
    ===================================================================== */
 let R = null, isSample = false;
-const TABS = ['summary','activity','writing','relation','awards'];
+const TABS = ['ai','summary','activity','writing','relation','awards'];
 
 function show(id) {
   for (const s of ['landing','loading','report']) $('#' + s).classList.toggle('hidden', s !== id);
@@ -722,6 +759,37 @@ function insights(R) {
 }
 
 const RENDER = {
+
+  ai(R) {
+    const A = R.ai;
+    if (!A) {
+      const tr = buildTranscript();
+      const ok = aiPick.me && R.list.some(p => p.name === aiPick.me) && aiPick.ok;
+      return `<div class="card ai-intro">
+        <h2>✨ AI 심층 리포트</h2>
+        <p>AI가 최근 대화를 처음부터 끝까지 읽고, 숫자로는 안 보이는 것들을 글로 풀어 드려요. 두 사람만의 언어, 말 아래 숨은 서브텍스트, 그리고 당신에게 보내는 편지까지.</p>
+        <div class="sub" style="margin:0">누구의 시점으로 읽을까요? <b style="color:var(--ink)">나는…</b></div>
+        <div class="pick">${R.list.slice(0, 20).map(p => `<button data-ai-me="${esc(p.name)}" class="${aiPick.me === p.name ? 'on' : ''}">${nameTag(p)}</button>`).join('')}</div>
+        <label class="consent"><input type="checkbox" id="aiConsent" ${aiPick.ok ? 'checked' : ''}>
+          <span>분석을 위해 <b>최근 메시지 ${fmt(tr.count)}개</b>${tr.all ? '(전체)' : ` (${fmtD(tr.from)} 이후)`}를 AI(Anthropic의 Claude)에게 보내는 데 동의해요. 이 사이트는 대화 내용을 저장하지 않아요. 대화에 함께한 사람들의 메시지도 포함되니, 보내도 괜찮은 대화인지 확인해 주세요.</span></label>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:16px;flex-wrap:wrap">
+          <button class="btn primary" data-ai-start ${ok ? '' : 'disabled'}>리포트 만들기</button>
+          <span class="note" style="margin:0">보통 1~3분 걸려요.${location.protocol === 'file:' ? ' (내 컴퓨터에서 연 파일에서는 동작하지 않고, 배포된 사이트에서만 동작해요)' : ''}</span>
+        </div>
+      </div>`;
+    }
+    if (A.status === 'planning') return `<div class="card"><div class="ai-status"><div class="spin"></div><div><b>${esc(A.me)}님의 시점으로 대화를 읽고 있어요…</b><div class="note" style="margin:2px 0 0">메시지 ${fmt(A.info.count)}개를 읽고 리포트의 목차를 짜는 중이에요.</div></div></div></div>
+      <div class="card" style="margin-top:12px"><div class="skel"><i></i><i></i><i></i></div></div>`;
+    if (A.status === 'error' && !A.plan) return `<div class="card"><h2>리포트를 만들지 못했어요</h2><div class="ai-err">${esc(A.error)}</div>
+      <div style="display:flex;gap:8px;margin-top:14px"><button class="btn primary" data-ai-again>다시 시도</button><button class="btn ghost" data-ai-reset>처음으로</button></div></div>`;
+    const P = A.plan;
+    return `<div class="card ai-hero"><div class="kicker">${esc(A.me)}님을 위한 관계 리포트${isSample ? '<span class="sample-badge">샘플</span>' : ''}</div>
+        <h1>${esc(P.headline)}</h1><p>${esc(P.intro)}</p></div>
+      ${P.sections.map((s, i) => `<div class="card ai-sec" style="margin-top:12px"><div class="head"><span class="no">${i + 1}</span><h3>${esc(s.title)}</h3></div>${partBody(A.parts[i], `ai-part-${i}`)}</div>`).join('')}
+      <div class="card ai-sec ai-letter" style="margin-top:12px"><div class="head"><span class="no">💌</span><h3>${esc(P.letter_title)}</h3></div>${partBody(A.letter, 'ai-letter')}</div>
+      <p class="note">AI가 대화를 읽고 쓴 해석이라 실제 마음과 다를 수 있어요. 재미와 참고용으로 봐 주세요.</p>
+      ${A.status === 'done' ? `<div style="display:flex;gap:8px;justify-content:center;margin-top:8px"><button class="btn ghost sm" data-ai-reset>다른 시점으로 다시 만들기</button></div>` : ''}`;
+  },
   summary(R) {
     const L = R.list, shown = L.slice(0, 8), rest = L.slice(8);
     const restN = rest.reduce((s, p) => s + p.n, 0);
@@ -978,6 +1046,141 @@ const RENDER = {
   },
 };
 
+
+/* =====================================================================
+   AI 심층 리포트 (서버 함수 /api/report 사용)
+   ===================================================================== */
+const AI_ENDPOINT = '/api/report';
+const AI_BUDGET = 150000; // AI에게 보낼 최근 대화의 최대 글자 수
+
+const AI_LABEL = { photo:'[사진]', video:'[동영상]', emoticon:'[이모티콘]', file:'[파일]', deleted:'[삭제된 메시지]', call:'[통화]', other:'' };
+function buildTranscript() {
+  const lines = []; let size = 0, from = null;
+  for (let i = R.msgs.length - 1; i >= 0; i--) {
+    const m = R.msgs[i], d = new Date(m.ts);
+    let body = m.type === 'text' ? m.text.replace(/\n/g, ' ⏎ ') : AI_LABEL[m.type];
+    if (body.length > 2000) body = body.slice(0, 2000) + '…';
+    const line = `${String(d.getFullYear()).slice(2)}/${pad(d.getMonth()+1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())} ${m.name}: ${body}`;
+    if (size + line.length + 1 > AI_BUDGET) break;
+    lines.push(line); size += line.length + 1; from = m.ts;
+  }
+  return { text: lines.reverse().join('\n'), count: lines.length, from, chars: size, all: lines.length === R.msgs.length };
+}
+function buildStats() {
+  const L = R.list.slice(0, 20), out = [];
+  out.push(`기간: ${fmtD(R.first)} ~ ${fmtD(R.last)} (${R.spanDays}일), 전체 메시지 ${R.total}개, 대화한 날 ${R.activeDays}일`);
+  out.push(`최장 연속 대화: ${R.streak.len}일 (${R.streak.from} ~ ${R.streak.to}), 가장 긴 침묵: ${R.maxGap.ms ? dur(R.maxGap.ms) + ` (${fmtD(R.maxGap.from)} 이후)` : '-'}`);
+  out.push(`가장 뜨거웠던 날: ${R.topDays.map(([k, n]) => `${k} ${n}개`).join(', ')}`);
+  out.push(`자주 쓴 단어: ${[...R.allWords].sort((a, b) => b[1] - a[1]).slice(0, 15).map(([w, c]) => `${w}(${c})`).join(', ')}`);
+  out.push('참여자별:');
+  for (const p of L) out.push(`- ${p.name}: 메시지 ${p.n}개(${pctS(pct(p.n, R.total))}), 먼저 말 건 횟수 ${p.starts}, 대화 마무리 ${p.ends}, 답장 시간 중앙값 ${Number.isFinite(p.medReply) ? dur(p.medReply) : '-'}, 평균 ${p.avgLen.toFixed(1)}자, ㅋ ${p.kiTotal}개, 느낌표 포함 메시지 ${p.exMsgs}개, 물음표 포함 메시지 ${p.qMsgs}개, 존댓말 ${pctS(pct(p.polite, p.politeBase))}, 새벽(0~5시) ${pctS(pct(p.night, p.n))}, 사진 ${p.types.photo}, 이모티콘 ${p.types.emoticon}, 말투 캐릭터 '${p.persona.t}'`);
+  // 최근 14일(대화한 날) 일별: 사람별 메시지 수와 느낌표(!) 개수
+  const recentDays = [...R.days.keys()].sort().slice(-14), byDay = new Map(recentDays.map(k => [k, new Map()]));
+  for (let i = R.msgs.length - 1; i >= 0; i--) {
+    const m = R.msgs[i], k = dayKey(new Date(m.ts)), day = byDay.get(k);
+    if (!day) { if (k < recentDays[0]) break; continue; }
+    const e = day.get(m.name) || { n: 0, ex: 0 }; e.n++; e.ex += (m.text.match(/!/g) || []).length; day.set(m.name, e);
+  }
+  out.push('최근 대화한 날 14일의 일별 기록 (메시지 수, 느낌표 개수):');
+  for (const [k, day] of byDay) out.push(`- ${k}: ` + [...day].map(([n, e]) => `${n} ${e.n}개(!${e.ex})`).join(', '));
+  return out.join('\n').slice(0, 19000);
+}
+
+function md(t) {
+  return String(t).trim().split(/\n{2,}/).filter(x => x.trim()).map(p => {
+    let h = esc(p.trim().replace(/^#+\s*/, '')).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+    return /^&gt;\s?/.test(h) ? `<blockquote>${h.replace(/^&gt;\s?/, '')}</blockquote>` : `<p>${h}</p>`;
+  }).join('');
+}
+
+async function aiStream(payload, onEvent) {
+  let res;
+  try { res = await fetch(AI_ENDPOINT, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) }); }
+  catch { throw new Error('AI 리포트 서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.'); }
+  if (res.status === 404) throw new Error('AI 리포트 서버가 아직 설정되지 않았어요. (배포 설정에서 서버 함수를 켜야 해요)');
+  if (!res.ok) { let msg = ''; try { msg = (await res.json()).error; } catch {} throw new Error(msg || `서버 오류가 발생했어요 (${res.status}).`); }
+  const reader = res.body.getReader(), dec = new TextDecoder();
+  let buf = '', done = false;
+  for (;;) {
+    const { value, done: end } = await reader.read();
+    if (end) break;
+    buf += dec.decode(value, { stream: true });
+    let i;
+    while ((i = buf.indexOf('\n')) >= 0) {
+      const line = buf.slice(0, i); buf = buf.slice(i + 1);
+      if (!line.trim()) continue;
+      const ev = JSON.parse(line);
+      if (ev.t === 'error') throw new Error(ev.message);
+      if (ev.t === 'done') done = true; else if (ev.t !== 'ping') onEvent(ev);
+    }
+  }
+  if (!done) throw new Error('응답이 중간에 끊겼어요. 다시 시도해 주세요.');
+}
+
+const aiPick = { me: null, ok: false };
+function aiActive() { return !$('#report').classList.contains('hidden') && $('#tabs button.on')?.dataset.t === 'ai'; }
+function rerenderAI() { if (aiActive()) $('#pane').innerHTML = RENDER.ai(R); }
+const pending = new Set();
+function updatePart(A, id) {
+  if (R?.ai !== A || !aiActive()) return;
+  if (pending.has(id)) return; pending.add(id);
+  requestAnimationFrame(() => {
+    pending.delete(id);
+    const el = document.getElementById(id); if (!el || R?.ai !== A) return;
+    const part = id === 'ai-letter' ? A.letter : A.parts[+id.split('-')[2]];
+    el.outerHTML = partBody(part, id);
+  });
+}
+async function writePart(A, part, id, payload, onFirst) {
+  part.status = 'writing'; part.text = ''; part.error = ''; updatePart(A, id);
+  try {
+    await aiStream(payload, ev => {
+      if (ev.t === 'reset') part.text = '';
+      else if (ev.t === 'text') { part.text += ev.d; if (onFirst) { onFirst(); onFirst = null; } }
+      updatePart(A, id);
+    });
+    part.status = 'done';
+  } catch (e) { part.status = 'error'; part.error = e.message; }
+  if (onFirst) onFirst();
+  updatePart(A, id);
+}
+async function runAI(me) {
+  const tr = buildTranscript();
+  const ctx = { me, people: R.list.slice(0, 50).map(p => p.name), stats: buildStats(), transcript: tr.text, group: R.list.length > 2 };
+  const A = R.ai = { status: 'planning', me, ctx, info: tr, plan: null, parts: [], letter: null, error: '' };
+  rerenderAI();
+  try {
+    await aiStream({ step: 'plan', ctx }, ev => { if (ev.t === 'plan') A.plan = ev.plan; });
+    if (!A.plan) throw new Error('목차를 만들지 못했어요. 다시 시도해 주세요.');
+  } catch (e) { A.status = 'error'; A.error = e.message; if (R?.ai === A) rerenderAI(); return; }
+  A.status = 'writing';
+  A.parts = A.plan.sections.map(() => ({ text: '', status: 'wait' }));
+  A.letter = { text: '', status: 'wait' };
+  if (R?.ai === A) rerenderAI();
+  // 첫 섹션이 글을 쓰기 시작하면(= 대화 데이터가 캐시에 올라가면) 나머지를 한꺼번에 시작해요.
+  let warm; const warmed = new Promise(r => warm = r);
+  const first = writePart(A, A.parts[0], 'ai-part-0', { step: 'section', ctx, plan: A.plan, index: 0 }, warm);
+  await warmed;
+  const rest = A.plan.sections.slice(1).map((_, k) => writePart(A, A.parts[k + 1], `ai-part-${k + 1}`, { step: 'section', ctx, plan: A.plan, index: k + 1 }));
+  rest.push(writePart(A, A.letter, 'ai-letter', { step: 'letter', ctx, plan: A.plan }));
+  await Promise.all([first, ...rest]);
+  A.status = 'done';
+  if (R?.ai === A) rerenderAI();
+}
+function retryPart(key) {
+  const A = R.ai; if (!A?.plan) return;
+  if (key === 'letter') writePart(A, A.letter, 'ai-letter', { step: 'letter', ctx: A.ctx, plan: A.plan });
+  else writePart(A, A.parts[+key], `ai-part-${key}`, { step: 'section', ctx: A.ctx, plan: A.plan, index: +key });
+}
+function partBody(part, id) {
+  const key = id === 'ai-letter' ? 'letter' : id.split('-')[2];
+  if (!part || part.status === 'wait' || (part.status === 'writing' && !part.text))
+    return `<div id="${id}" class="skel" aria-label="작성 중"><i></i><i></i><i></i><i></i><i></i></div>`;
+  if (part.status === 'error')
+    return `<div id="${id}">${part.text ? `<div class="ai-body">${md(part.text)}</div>` : ''}<div class="ai-err">${esc(part.error)}</div><button class="btn sm" style="margin-top:8px" data-ai-retry="${key}">이 부분 다시 쓰기</button></div>`;
+  return `<div id="${id}" class="ai-body${part.status === 'writing' ? ' cursor' : ''}">${md(part.text)}</div>`;
+}
+
 function replyDist(R) {
   // 답장 시간 분포 (전체)
   const edges = [[60e3, '1분 이내'], [5 * 60e3, '1~5분'], [30 * 60e3, '5~30분'], [3600e3, '30분~1시간'], [GAP, '1~3시간']];
@@ -1065,6 +1268,7 @@ function run(text) {
       const parsed = parseChat(text);
       if (parsed.msgs.length < 5) return fail('대화를 찾지 못했어요. 😢 카카오톡 <b>대화 내보내기</b>로 저장한 원본 .txt / .csv / .zip 파일인지 확인해 주세요.');
       R = analyze(parsed);
+      aiPick.me = null; aiPick.ok = false;
       personas(R);
       renderHead(R);
       show('report');
@@ -1130,6 +1334,15 @@ $('#home').addEventListener('click', goHome);
 $('#newFile').addEventListener('click', goHome);
 $('#newFile2').addEventListener('click', goHome);
 $('#printBtn').addEventListener('click', () => window.print());
+$('#pane').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || !R) return;
+  if (b.dataset.aiMe != null) { aiPick.me = b.dataset.aiMe; rerenderAI(); }
+  else if (b.hasAttribute('data-ai-start') && aiPick.me && aiPick.ok) runAI(aiPick.me);
+  else if (b.hasAttribute('data-ai-again')) runAI(R.ai.me);
+  else if (b.hasAttribute('data-ai-reset')) { if (R.ai?.status === 'writing' || R.ai?.status === 'planning') return; R.ai = null; rerenderAI(); }
+  else if (b.dataset.aiRetry != null) retryPart(b.dataset.aiRetry);
+});
+$('#pane').addEventListener('change', e => { if (e.target.id === 'aiConsent') { aiPick.ok = e.target.checked; rerenderAI(); } });
 $('#gtabs').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   $$('#gtabs button').forEach(x => x.classList.toggle('on', x === b));
