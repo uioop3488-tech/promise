@@ -779,7 +779,7 @@ const RENDER = {
       </div>
       ${copyCard(ok)}`;
     }
-    if (A.status === 'planning') return `<div class="card"><div class="ai-status"><div class="spin"></div><div><b>${esc(A.me)}님의 시점으로 대화를 읽고 있어요…</b><div class="note" style="margin:2px 0 0">메시지 ${fmt(A.info.count)}개를 읽고 리포트의 목차를 짜는 중이에요.</div></div></div></div>
+    if (A.status === 'planning') return `<div class="card"><div class="ai-status"><div class="spin"></div><div><b>${esc(A.me)}님의 시점으로 대화를 읽고 있어요…</b><div class="note" style="margin:2px 0 0">메시지 ${fmt(A.info.count)}개를 읽고 리포트의 목차를 짜는 중이에요. 1분쯤 걸려요. 이 탭을 닫지 말아 주세요.</div></div></div></div>
       <div class="card" style="margin-top:12px"><div class="skel"><i></i><i></i><i></i></div></div>`;
     if (A.status === 'error' && !A.plan) return `<div class="card"><h2>리포트를 만들지 못했어요</h2><div class="ai-err">${esc(A.error)}</div>
       <div style="display:flex;gap:8px;margin-top:14px"><button class="btn primary" data-ai-again>다시 시도</button><button class="btn ghost" data-ai-reset>처음으로</button></div></div>
@@ -1145,89 +1145,75 @@ async function copyPrompt() {
 
 function md(t) {
   return String(t).trim().split(/\n{2,}/).filter(x => x.trim()).map(p => {
-    let h = esc(p.trim().replace(/^#+\s*/, '')).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+    let h = esc(p.trim().replace(/^#+\s*/, '')).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*\*/g, '').replace(/\n/g, '<br>');
     return /^&gt;\s?/.test(h) ? `<blockquote>${h.replace(/^&gt;\s?/, '')}</blockquote>` : `<p>${h}</p>`;
   }).join('');
 }
 
-async function aiStream(payload, onEvent) {
+async function api(path, opts = {}) {
   let res;
-  try { res = await fetch(AI_ENDPOINT, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) }); }
+  try { res = await fetch(path, opts); }
   catch { throw new Error('AI 리포트 서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.'); }
-  if (res.status === 404) throw new Error('AI 리포트 서버가 아직 설정되지 않았어요. (배포 설정에서 서버 함수를 켜야 해요)');
+  if (res.status === 404 && path.startsWith('/api/report/start')) throw new Error('AI 리포트 서버가 아직 설정되지 않았어요. (Git 연동 배포와 ANTHROPIC_API_KEY 설정이 필요해요)');
   if (!res.ok) { let msg = ''; try { msg = (await res.json()).error; } catch {} throw new Error(msg || `서버 오류가 발생했어요 (${res.status}).`); }
-  const reader = res.body.getReader(), dec = new TextDecoder();
-  let buf = '', done = false;
-  for (;;) {
-    const { value, done: end } = await reader.read();
-    if (end) break;
-    buf += dec.decode(value, { stream: true });
-    let i;
-    while ((i = buf.indexOf('\n')) >= 0) {
-      const line = buf.slice(0, i); buf = buf.slice(i + 1);
-      if (!line.trim()) continue;
-      const ev = JSON.parse(line);
-      if (ev.t === 'error') throw new Error(ev.message);
-      if (ev.t === 'done') done = true; else if (ev.t !== 'ping') onEvent(ev);
-    }
-  }
-  if (!done) throw new Error('응답이 중간에 끊겼어요. 다시 시도해 주세요.');
+  return res.status === 204 ? null : res.json();
 }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 const aiPick = { me: null, ok: false };
 function aiActive() { return !$('#report').classList.contains('hidden') && $('#tabs button.on')?.dataset.t === 'ai'; }
-function rerenderAI() { if (aiActive()) $('#pane').innerHTML = RENDER.ai(R); }
-const pending = new Set();
-function updatePart(A, id) {
-  if (R?.ai !== A || !aiActive()) return;
-  if (pending.has(id)) return; pending.add(id);
-  requestAnimationFrame(() => {
-    pending.delete(id);
-    const el = document.getElementById(id); if (!el || R?.ai !== A) return;
-    const part = id === 'ai-letter' ? A.letter : A.parts[+id.split('-')[2]];
-    el.outerHTML = partBody(part, id);
-  });
+function rerenderAI() {
+  if (!aiActive()) return;
+  // 입력 중인 내용이 없으니 통째로 다시 그려도 돼요. 스크롤 위치는 그대로 유지돼요.
+  $('#pane').innerHTML = RENDER.ai(R);
 }
-async function writePart(A, part, id, payload, onFirst) {
-  part.status = 'writing'; part.text = ''; part.error = ''; updatePart(A, id);
-  try {
-    await aiStream(payload, ev => {
-      if (ev.t === 'reset') part.text = '';
-      else if (ev.t === 'text') { part.text += ev.d; if (onFirst) { onFirst(); onFirst = null; } }
-      updatePart(A, id);
-    });
-    part.status = 'done';
-  } catch (e) { part.status = 'error'; part.error = e.message; }
-  if (onFirst) onFirst();
-  updatePart(A, id);
-}
+
+// 서버에 작업을 맡기고(백그라운드 함수), 1.5초마다 진행 상황을 받아와요.
 async function runAI(me) {
   const tr = buildTranscript();
   const ctx = { me, people: R.list.slice(0, 50).map(p => p.name), stats: buildStats(), transcript: tr.text, group: R.list.length > 2 };
-  const A = R.ai = { status: 'planning', me, ctx, info: tr, plan: null, parts: [], letter: null, error: '' };
+  const A = R.ai = { status: 'planning', me, info: tr, plan: null, parts: [], letter: null, error: '', id: null };
   rerenderAI();
-  try {
-    await aiStream({ step: 'plan', ctx }, ev => { if (ev.t === 'plan') A.plan = ev.plan; });
-    if (!A.plan) throw new Error('목차를 만들지 못했어요. 다시 시도해 주세요.');
-  } catch (e) { A.status = 'error'; A.error = e.message; if (R?.ai === A) rerenderAI(); return; }
-  A.status = 'writing';
-  A.parts = A.plan.sections.map(() => ({ text: '', status: 'wait' }));
-  A.letter = { text: '', status: 'wait' };
-  if (R?.ai === A) rerenderAI();
-  // 첫 섹션이 글을 쓰기 시작하면(= 대화 데이터가 캐시에 올라가면) 나머지를 한꺼번에 시작해요.
-  let warm; const warmed = new Promise(r => warm = r);
-  const first = writePart(A, A.parts[0], 'ai-part-0', { step: 'section', ctx, plan: A.plan, index: 0 }, warm);
-  await warmed;
-  const rest = A.plan.sections.slice(1).map((_, k) => writePart(A, A.parts[k + 1], `ai-part-${k + 1}`, { step: 'section', ctx, plan: A.plan, index: k + 1 }));
-  rest.push(writePart(A, A.letter, 'ai-letter', { step: 'letter', ctx, plan: A.plan }));
-  await Promise.all([first, ...rest]);
-  A.status = 'done';
+  try { A.id = (await api(AI_ENDPOINT + '/start', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ctx }) })).id; }
+  catch (e) { A.status = 'error'; A.error = e.message; if (R?.ai === A) rerenderAI(); return; }
+  poll(A);
+}
+async function poll(A) {
+  if (A.polling) return;
+  A.polling = true;
+  let fails = 0;
+  while (R?.ai === A) {
+    await sleep(1500);
+    if (R?.ai !== A) break;
+    let job;
+    try { job = await api(`${AI_ENDPOINT}/status?id=${A.id}`); fails = 0; }
+    catch (e) { if (++fails >= 6) { A.status = 'error'; A.error = e.message; break; } continue; }
+    A.status = job.status === 'queued' ? 'planning' : job.status;
+    A.error = job.error || '';
+    A.plan = job.plan || null;
+    A.parts = job.parts || [];
+    A.letter = job.letter || null;
+    rerenderAI();
+    const all = A.plan ? [...A.parts, A.letter] : [];
+    const busy = all.some(p => p && (p.status === 'writing' || p.status === 'wait'));
+    if (A.status === 'error' || (A.status === 'done' && !busy)) {
+      // 실패한 부분이 없으면 서버에 남은 데이터를 지워요
+      if (A.status === 'done' && all.every(p => p?.status === 'done')) { A.deleted = true; api(`${AI_ENDPOINT}/status?id=${A.id}`, { method: 'DELETE' }).catch(() => {}); }
+      break;
+    }
+  }
+  A.polling = false;
   if (R?.ai === A) rerenderAI();
 }
-function retryPart(key) {
-  const A = R.ai; if (!A?.plan) return;
-  if (key === 'letter') writePart(A, A.letter, 'ai-letter', { step: 'letter', ctx: A.ctx, plan: A.plan });
-  else writePart(A, A.parts[+key], `ai-part-${key}`, { step: 'section', ctx: A.ctx, plan: A.plan, index: +key });
+async function retryPart(key) {
+  const A = R.ai; if (!A?.plan || !A.id) return;
+  const part = key === 'letter' ? A.letter : A.parts[+key];
+  part.status = 'writing'; part.text = ''; part.error = '';
+  rerenderAI();
+  try { await api(AI_ENDPOINT + '/start', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: A.id, part: key === 'letter' ? 'letter' : +key }) }); }
+  catch (e) { part.status = 'error'; part.error = e.message; rerenderAI(); return; }
+  A.status = 'done';
+  poll(A);
 }
 function partBody(part, id) {
   const key = id === 'ai-letter' ? 'letter' : id.split('-')[2];

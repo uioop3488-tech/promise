@@ -1,26 +1,14 @@
-// 톡 리포트 — AI 심층 리포트 생성 함수 (Netlify Functions v2)
-//
-// POST /api/report
-//   { step: "plan",    ctx }                         → 제목·도입·목차(JSON)
-//   { step: "section", ctx, plan, index }            → 목차의 index번째 섹션 본문(스트리밍)
-//   { step: "letter",  ctx, plan }                   → 마지막 편지(스트리밍)
-// ctx = { me, people: string[], stats: string, transcript: string, group: boolean }
-//
-// 응답은 NDJSON 스트림: {"t":"text","d":"..."} / {"t":"plan","plan":{...}} /
-// {"t":"reset"} / {"t":"ping"} / {"t":"done"} / {"t":"error","message":"..."}
-//
-// 필요한 환경 변수: ANTHROPIC_API_KEY (Netlify 사이트 설정 → Environment variables)
-
+// 톡 리포트 AI 리포트 공통 코드: 프롬프트, Claude 호출, 작업 상태 저장
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
+import { getStore } from "@netlify/blobs";
 import { z } from "zod";
-import type { Config } from "@netlify/functions";
 
 const MODEL = "claude-opus-5-5";
 const EFFORT = "medium" as const; // 모든 호출이 같은 값을 써야 프롬프트 캐시를 공유해요
-const LIMITS = { transcript: 160_000, stats: 20_000, name: 60, people: 50 };
+export const LIMITS = { transcript: 160_000, stats: 20_000, name: 60, people: 50 };
 
-const client = new Anthropic();
+export const client = new Anthropic();
 
 const SectionPlan = z.object({
   title: z.string().describe("섹션 제목. 구체적이고 궁금증을 부르는 한 줄, 끝에 이모지 1개"),
@@ -32,7 +20,7 @@ const Plan = z.object({
   sections: z.array(SectionPlan).describe("정확히 5개의 섹션"),
   letter_title: z.string().describe("마지막 편지의 제목, 끝에 이모지 1개"),
 });
-type PlanT = z.infer<typeof Plan>;
+export type PlanT = z.infer<typeof Plan>;
 
 const SYSTEM = `당신은 카카오톡 대화를 읽고 관계를 깊이 있게 읽어 주는 '관계 리포트' 작가입니다. 독자는 대화 참여자 중 한 명이며, 사용자 메시지의 <reader>에 이름이 있습니다.
 
@@ -89,9 +77,10 @@ function taskLetter(ctx: Ctx, plan: PlanT) {
 - 분량 600~900자, 짧은 문단 4~5개.`;
 }
 
-type Ctx = { me: string; people: string[]; stats: string; transcript: string; group: boolean };
+export type Ctx = { me: string; people: string[]; stats: string; transcript: string; group: boolean };
 
-function readCtx(raw: any): Ctx | string {
+
+export function readCtx(raw: any): Ctx | string {
   if (!raw || typeof raw !== "object") return "ctx가 없어요.";
   const { me, people, stats, transcript, group } = raw;
   if (typeof me !== "string" || !me.trim() || me.length > LIMITS.name) return "독자 이름이 올바르지 않아요.";
@@ -102,7 +91,7 @@ function readCtx(raw: any): Ctx | string {
   return { me: me.trim(), people, stats, transcript, group: !!group };
 }
 
-function readPlan(raw: any): PlanT | null {
+export function readPlan(raw: any): PlanT | null {
   const r = Plan.safeParse(raw);
   return r.success && r.data.sections.length >= 1 ? r.data : null;
 }
@@ -131,7 +120,7 @@ function request(ctx: Ctx, task: string) {
   };
 }
 
-function friendly(e: unknown): string {
+export function friendly(e: unknown): string {
   if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError)
     return "서버의 AI 키 설정에 문제가 있어요. 사이트 관리자에게 알려 주세요.";
   if (e instanceof Anthropic.RateLimitError) return "지금 요청이 많아요. 잠시 후 다시 시도해 주세요.";
@@ -140,65 +129,54 @@ function friendly(e: unknown): string {
   return "AI 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.";
 }
 
-export default async (req: Request) => {
-  if (req.method !== "POST") return new Response("Method Not Allowed", { status: 405 });
-  let body: any;
-  try { body = await req.json(); } catch { return Response.json({ error: "JSON 본문이 필요해요." }, { status: 400 }); }
 
-  const ctx = readCtx(body?.ctx);
-  if (typeof ctx === "string") return Response.json({ error: ctx }, { status: 400 });
-  const step = body?.step;
-  let plan: PlanT | null = null;
-  let index = 0;
-  if (step === "section" || step === "letter") {
-    plan = readPlan(body?.plan);
-    if (!plan) return Response.json({ error: "목차가 올바르지 않아요." }, { status: 400 });
-    if (step === "section") {
-      index = Number(body?.index);
-      if (!Number.isInteger(index) || index < 0 || index >= plan.sections.length) return Response.json({ error: "섹션 번호가 올바르지 않아요." }, { status: 400 });
-    }
-  } else if (step !== "plan") {
-    return Response.json({ error: "알 수 없는 단계예요." }, { status: 400 });
-  }
-
-  const enc = new TextEncoder();
-  const stream = new ReadableStream({
-    async start(controller) {
-      const send = (o: object) => controller.enqueue(enc.encode(JSON.stringify(o) + "\n"));
-      const ping = setInterval(() => send({ t: "ping" }), 5000);
-      try {
-        if (step === "plan") {
-          const s = client.beta.messages.stream({
-            ...request(ctx, taskPlan(ctx)),
-            output_config: { effort: EFFORT, format: betaZodOutputFormat(Plan) },
-          });
-          const msg = await s.finalMessage();
-          if (msg.stop_reason === "refusal") send({ t: "error", message: "이 대화는 AI 리포트를 만들 수 없어요." });
-          else if (!msg.parsed_output) send({ t: "error", message: "목차를 만들지 못했어요. 다시 시도해 주세요." });
-          else send({ t: "plan", plan: msg.parsed_output });
-        } else {
-          const task = step === "section" ? taskSection(ctx, plan!, index) : taskLetter(ctx, plan!);
-          const s = client.beta.messages.stream({ ...request(ctx, task), output_config: { effort: EFFORT } });
-          for await (const ev of s) {
-            if (ev.type === "content_block_start" && ev.content_block.type === "fallback") send({ t: "reset" });
-            else if (ev.type === "content_block_delta" && ev.delta.type === "text_delta") send({ t: "text", d: ev.delta.text });
-          }
-          const msg = await s.finalMessage();
-          if (msg.stop_reason === "refusal") send({ t: "error", message: "이 부분은 AI가 작성하지 않았어요." });
-        }
-        send({ t: "done" });
-      } catch (e) {
-        console.error(e);
-        send({ t: "error", message: friendly(e) });
-      } finally {
-        clearInterval(ping);
-        controller.close();
-      }
-    },
-  });
-  return new Response(stream, {
-    headers: { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store" },
-  });
+// ── 작업 상태 (Netlify Blobs) ──
+export type Part = { status: "wait" | "writing" | "done" | "error"; text: string; error?: string };
+export type Job = {
+  status: "queued" | "planning" | "writing" | "done" | "error";
+  error?: string;
+  plan?: PlanT;
+  parts: Part[];
+  letter?: Part;
+  updated: number;
 };
+export const store = () => getStore({ name: "talk-report", consistency: "strong" });
+export const ctxKey = (id: string) => `ctx/${id}`;
+export const jobKey = (id: string) => `job/${id}/meta`;
+export const jobPrefix = (id: string) => `job/${id}/`;
+export const partKey = (id: string, k: number | "letter") => `job/${id}/${k === "letter" ? "letter" : `p${k}`}`;
+export const isId = (id: unknown): id is string => typeof id === "string" && /^[0-9a-f-]{36}$/.test(id);
 
-export const config: Config = { path: "/api/report" };
+// 계획(목차) 만들기
+export async function makePlan(ctx: Ctx): Promise<PlanT> {
+  const s = client.beta.messages.stream({
+    ...request(ctx, taskPlan(ctx)),
+    output_config: { effort: EFFORT, format: betaZodOutputFormat(Plan) },
+  });
+  const msg = await s.finalMessage();
+  if (msg.stop_reason === "refusal") throw new UserError("이 대화는 AI 리포트를 만들 수 없어요.");
+  if (!msg.parsed_output) throw new UserError("목차를 만들지 못했어요. 다시 시도해 주세요.");
+  return msg.parsed_output;
+}
+
+// 섹션(index) 또는 편지(index = -1) 쓰기. 글이 늘어날 때마다 onText 호출
+export async function writePart(ctx: Ctx, plan: PlanT, index: number, part: Part, onText: () => void) {
+  part.status = "writing"; part.text = ""; part.error = undefined; onText();
+  try {
+    const task = index >= 0 ? taskSection(ctx, plan, index) : taskLetter(ctx, plan);
+    const s = client.beta.messages.stream({ ...request(ctx, task), output_config: { effort: EFFORT } });
+    for await (const ev of s) {
+      if (ev.type === "content_block_start" && ev.content_block.type === "fallback") { part.text = ""; onText(); }
+      else if (ev.type === "content_block_delta" && ev.delta.type === "text_delta") { part.text += ev.delta.text; onText(); }
+    }
+    const msg = await s.finalMessage();
+    if (msg.stop_reason === "refusal") { part.status = "error"; part.error = "이 부분은 AI가 작성하지 않았어요."; }
+    else part.status = "done";
+  } catch (e) {
+    console.error(e);
+    part.status = "error"; part.error = friendly(e);
+  }
+  onText();
+}
+
+export class UserError extends Error {}
